@@ -11,7 +11,7 @@ class Role
     public function handle(Request $request, Closure $next, string ...$roles)
     {
         $user = $request->user();
-        if (! $user || ! $user->actif || ! $user->aRole(...$roles)) {
+        if (! $user || $user->actif === false || ! $user->aRole(...$roles)) {
             return response()->json(['message' => 'Action non autorisée pour votre rôle.'], 403);
         }
 

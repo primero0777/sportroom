@@ -15,6 +15,9 @@ class User extends Authenticatable
 
     protected $hidden = ['password', 'remember_token'];
 
+    // un nouvel employé est actif tant que le gérant ne l'a pas désactivé
+    protected $attributes = ['actif' => true];
+
     protected function casts(): array
     {
         return ['password' => 'hashed', 'actif' => 'boolean'];
