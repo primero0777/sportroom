@@ -87,7 +87,7 @@ await etape('Vente en espèces et ticket', async () => {
 await etape('Vente Flooz (paiement simulé confirmé)', async () => {
   sous('ouverture caisse');
   await page.goto(APP + '/caisse');
-  await page.waitForSelector('#f option');
+  await page.waitForSelector('#f option', { state: 'attached' });
   sous('recherche');
   await page.fill('#q', 'Navigateur');
   await page.click('.chips button');
