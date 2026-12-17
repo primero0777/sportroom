@@ -1,0 +1,97 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  backend:
+    name: Backend Laravel
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_sqlite, sqlite3, gd, fileinfo, bcmath
+          coverage: none
+      - name: Installer les dépendances
+        run: composer install --no-interaction --prefer-dist --no-progress 2>&1 | tee ../composer.log
+      - name: Préparer l'application
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          touch database/database.sqlite
+      - name: Migrations et données de démonstration
+        run: php artisan migrate:fresh --seed --force 2>&1 | tee ../migrate.log
+      - name: Routes
+        run: php artisan route:list --path=api 2>&1 | tee ../routes.log
+      - name: Tests
+        run: php artisan test --compact 2>&1 | tee ../tests.log; exit ${PIPESTATUS[0]}
+      - name: Rapport
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend
+          path: |
+            composer.log
+            migrate.log
+            routes.log
+            tests.log
+            backend/composer.lock
+
+  frontend:
+    name: Frontend React
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci 2>&1 | tail -20 | tee ../npm.log
+      - name: Build
+        run: npm run build 2>&1 | tee ../build.log; exit ${PIPESTATUS[0]}
+      - name: Rapport
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend
+          path: |
+            npm.log
+            build.log
+
+  # Écrit les résultats dans la branche ci-rapport (lisible sans accès à l'interface GitHub)
+  rapport:
+    if: always() && github.event_name != 'pull_request'
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: rapport
+      - name: Publier le rapport
+        run: |
+          cd rapport
+          {
+            echo "# Rapport CI"
+            echo "Commit : ${GITHUB_SHA}"
+            echo "Backend : ${{ needs.backend.result }}"
+            echo "Frontend : ${{ needs.frontend.result }}"
+          } > RESULTAT.md
+          git init -q -b ci-rapport
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Rapport CI ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" ci-rapport
