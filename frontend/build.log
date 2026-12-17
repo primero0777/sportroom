@@ -1,0 +1,30 @@
+
+> salle-frontend@0.0.0 build
+> vite build
+
+[36mvite v8.4.4 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 71 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                  0.56 kB │ gzip:   0.33 kB
+dist/assets/fa-v4compatibility-C9RhG_FT.woff2                    4.79 kB
+dist/assets/fa-v4compatibility-CCth-dXg.ttf                     10.83 kB
+dist/assets/fa-regular-400-BjRzuEpd.woff2                       25.47 kB
+dist/assets/archivo-vietnamese-standard-normal-rJmnGBSt.woff2   34.46 kB
+dist/assets/fa-regular-400-DZaxPHgR.ttf                         68.06 kB
+dist/assets/archivo-latin-ext-standard-normal-7khWdh9v.woff2    86.24 kB
+dist/assets/archivo-latin-standard-normal-DY7AcnAa.woff2        90.10 kB
+dist/assets/fa-brands-400-D_cYUPeE.woff2                       118.68 kB
+dist/assets/fa-solid-900-CTAAxXor.woff2                        158.22 kB
+dist/assets/fa-brands-400-D1LuMI3I.ttf                         210.79 kB
+dist/assets/fa-solid-900-D0aA9rwL.ttf                          426.11 kB
+dist/assets/index-yIpRIB2t.css                                  80.92 kB │ gzip:  24.75 kB
+dist/assets/index-C86Kj80R.js                                  711.42 kB │ gzip: 215.07 kB
+
+[33m[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[32m✓ built in 323ms[39m

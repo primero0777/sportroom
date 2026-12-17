@@ -1,0 +1,49 @@
+
+  GET|HEAD   api/adherents ...................... Api\AdherentController@index
+  POST       api/adherents ...................... Api\AdherentController@store
+  GET|HEAD   api/adherents/{adherent} ............ Api\AdherentController@show
+  POST       api/adherents/{adherent}/photo ..... Api\AdherentController@photo
+  POST       api/adherents/{adherent}/valider . Api\AdherentController@valider
+  GET|HEAD   api/admin/salles ................. Api\SuperAdminController@index
+  POST       api/admin/salles ................. Api\SuperAdminController@store
+  PATCH      api/admin/salles/{salle} ........ Api\SuperAdminController@update
+  POST       api/admin/salles/{salle}/prolonger Api\SuperAdminController@prol…
+  GET|HEAD   api/caisse/jour ....................... Api\CaisseController@jour
+  GET|HEAD   api/client/{token} .............. Api\EspaceClientController@show
+  POST       api/client/{token}/renouveler Api\EspaceClientController@renouve…
+  GET|HEAD   api/client/{token}/versements/{id} Api\EspaceClientController@ve…
+  GET|HEAD   api/employes ...................... Api\GerantController@employes
+  POST       api/employes ................ Api\GerantController@ajouterEmploye
+  PATCH      api/employes/{user} ........ Api\GerantController@modifierEmploye
+  GET|HEAD   api/formules ........................ Api\FormuleController@index
+  POST       api/formules ........................ Api\FormuleController@store
+  PATCH      api/formules/{formule} ............. Api\FormuleController@update
+  POST       api/gerant/cloture ................. Api\GerantController@cloture
+  GET|HEAD   api/gerant/invites ................. Api\GerantController@invites
+  GET|HEAD   api/gerant/journal ................. Api\GerantController@journal
+  GET|HEAD   api/gerant/paiements ............. Api\GerantController@paiements
+  GET|PATCH|HEAD api/gerant/reglages ........... Api\GerantController@reglages
+  GET|HEAD   api/gerant/relances ............... Api\GerantController@relances
+  POST       api/gerant/relances/{ticket} Api\GerantController@marquerRelance
+  GET|HEAD   api/gerant/stats ..................... Api\GerantController@stats
+  GET|HEAD   api/gerant/tableau ................. Api\GerantController@tableau
+  GET|HEAD   api/inscription/{slug} .. Api\InscriptionPubliqueController@salle
+  POST       api/inscription/{slug} .. Api\InscriptionPubliqueController@store
+  POST       api/login .............................. Api\AuthController@login
+  POST       api/logout ............................ Api\AuthController@logout
+  GET|HEAD   api/moi .................................. Api\AuthController@moi
+  POST       api/paiements .................... Api\CaisseController@encaisser
+  POST       api/paiements/{paiement}/annuler ... Api\GerantController@annuler
+  POST       api/paiements/{paiement}/versements . Api\CaisseController@verser
+  POST       api/paygate/callback ............. Api\PayGateController@callback
+  POST       api/scan ................................ Api\ScanController@scan
+  GET|HEAD   api/scan/cache ......................... Api\ScanController@cache
+  POST       api/scan/invite ....................... Api\ScanController@invite
+  POST       api/scan/sync ........................... Api\ScanController@sync
+  POST       api/scan/{ticket}/decision .......... Api\ScanController@decision
+  POST       api/tickets/{ticket}/delai-solde Api\GerantController@delaiSolde
+  POST       api/tickets/{ticket}/geler ........... Api\GerantController@geler
+  GET|HEAD   api/versements/{versement} ....... Api\CaisseController@versement
+
+                                                           Showing [45] routes
+
