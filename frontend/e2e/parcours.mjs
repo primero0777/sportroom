@@ -26,7 +26,7 @@ async function etape(nom, fn) {
     await fn();
     etapes.push(`OK    ${nom}`);
   } catch (e) {
-    etapes.push(`ECHEC ${nom} : ${e.message.split('\n')[0]}`);
+    etapes.push(`ECHEC ${nom} (${sousEtape}) : ${e.message.split('\n')[0]}`);
     erreurs.push(nom);
   }
   await page.screenshot({ path: `e2e-captures/${String(++n).padStart(2, '0')}.png`, fullPage: true }).catch(() => {});
@@ -44,12 +44,13 @@ async function connexion(tel) {
 
 async function choisirFormule(debut) {
   await page.waitForFunction((d) => [...document.querySelectorAll('#f option')].some((o) => o.textContent.startsWith(d)), debut);
-  await page.evaluate((d) => {
-    const s = document.querySelector('#f');
-    s.value = [...s.options].find((o) => o.textContent.startsWith(d)).value;
-    s.dispatchEvent(new Event('change', { bubbles: true }));
-  }, debut);
+  const valeur = await page.evaluate((d) => [...document.querySelector('#f').options].find((o) => o.textContent.startsWith(d)).value, debut);
+  await page.selectOption('#f', valeur);
+  await page.waitForFunction((v) => document.querySelector('#f').value === v, valeur);
 }
+
+let sousEtape = '';
+const sous = (nom) => { sousEtape = nom; };
 
 const api = (chemin) => page.evaluate(async ([base, c]) => {
   const r = await fetch(base + c, { headers: { Accept: 'application/json', Authorization: 'Bearer ' + localStorage.getItem('token') } });
@@ -84,13 +85,23 @@ await etape('Vente en espèces et ticket', async () => {
 });
 
 await etape('Vente Flooz (paiement simulé confirmé)', async () => {
+  sous('ouverture caisse');
   await page.goto(APP + '/caisse');
+  await page.waitForSelector('#f option');
+  sous('recherche');
   await page.fill('#q', 'Navigateur');
   await page.click('.chips button');
+  await page.waitForSelector('.person');
+  sous('formule');
   await choisirFormule('Semaine ·');
+  sous('moyen');
   await page.selectOption('#m', 'flooz');
+  await page.waitForSelector('#tm');
+  sous('bouton');
   await page.click('button:has-text("Envoyer la demande de paiement")');
+  sous('attente Flooz');
   await page.waitForSelector('text=envoyée sur Flooz');
+  sous('ticket');
   await page.waitForSelector('.ticket .code', { timeout: 45000 });
 });
 
