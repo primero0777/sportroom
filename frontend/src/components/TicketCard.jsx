@@ -2,6 +2,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import { useState } from 'react';
 import { date } from '../api';
 import CarteAdherent from './CarteAdherent';
+import { Ico } from '../App';
 
 export default function TicketCard({ ticket, whatsapp, salle }) {
   const [copie, setCopie] = useState('');
@@ -23,8 +24,8 @@ export default function TicketCard({ ticket, whatsapp, salle }) {
       </div>
       {whatsapp && (
         <div className="row" style={{ width: '100%' }}>
-          <a href={whatsapp.lien} target="_blank" rel="noreferrer" style={{ flex: '1 1 140px' }}><button className="main" style={{ width: '100%' }}>Envoyer sur WhatsApp</button></a>
-          <button onClick={copier}>Copier le message</button>
+          <a href={whatsapp.lien} target="_blank" rel="noreferrer" style={{ flex: '1 1 140px' }}><button className="main" style={{ width: '100%' }}><Ico n="whatsapp" b />Envoyer sur WhatsApp</button></a>
+          <button onClick={copier}><Ico n="copy" />Copier le message</button>
         </div>
       )}
       <div className="row" style={{ width: '100%' }}>

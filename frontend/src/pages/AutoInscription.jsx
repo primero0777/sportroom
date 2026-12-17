@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { api } from '../api';
 import PhotoCapture from '../components/PhotoCapture';
+import { Ico } from '../App';
 
 /** Page publique, ouverte depuis le QR de l'accueil ou un lien WhatsApp */
 export default function AutoInscription() {
@@ -27,11 +28,12 @@ export default function AutoInscription() {
   }
 
   return (
-    <main className="wrap" style={{ maxWidth: 460, paddingTop: 32 }}>
+    <main className="public">
+      <div className="logo"><Ico n="dumbbell" />SportRoom</div>
       <h1 style={{ fontSize: 30 }}>{salle?.nom || 'Inscription'}</h1>
       {fini ? <div><p style={{ fontSize: 20, fontWeight: 600 }}>{fini.message}</p>
         <p className="hint">Gardez ce lien : votre ticket y apparaîtra après le paiement.</p>
-        <a href={fini.lien_client}><button className="main" style={{ width: '100%' }}>Ouvrir mon espace</button></a></div> : (
+        <a href={fini.lien_client}><button className="main" style={{ width: '100%' }}><Ico n="mobile-screen" />Ouvrir mon espace</button></a></div> : (
         <form onSubmit={envoyer}>
           <p className="sub">Inscrivez-vous en une minute, puis payez à la caisse.</p>
           <label htmlFor="nom">Nom et prénom</label><input id="nom" value={nom} onChange={(e) => setNom(e.target.value)} required />
@@ -39,7 +41,7 @@ export default function AutoInscription() {
           {salle?.parrainage && <><label htmlFor="par">Qui vous a parlé de la salle ? (son téléphone, facultatif)</label><input id="par" inputMode="tel" value={parrain} onChange={(e) => setParrain(e.target.value)} /></>}
           <label>Votre photo</label>
           <PhotoCapture onPhoto={setPhoto} />
-          <button className="main" style={{ width: '100%', marginTop: 18 }}>M'inscrire</button>
+          <button className="main" style={{ width: '100%', marginTop: 18 }}><Ico n="user-plus" />M'inscrire</button>
         </form>
       )}
       {err && <p className="err">{err}</p>}

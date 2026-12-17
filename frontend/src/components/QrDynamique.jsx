@@ -25,7 +25,7 @@ export default function QrDynamique({ code, secret, taille = 220 }) {
   return (
     <div style={{ display: 'grid', justifyItems: 'center', gap: 8 }}>
       {valeur ? <QRCodeSVG value={valeur} size={taille} level="M" style={{ background: '#fff', padding: 10, borderRadius: 10 }} /> : <div style={{ width: taille, height: taille }} />}
-      <div style={{ width: taille, height: 6, background: 'var(--plane)', borderRadius: 3, overflow: 'hidden' }}>
+      <div style={{ width: taille, height: 6, background: 'var(--fill)', borderRadius: 3, overflow: 'hidden' }}>
         <div style={{ width: `${(reste / PERIODE) * 100}%`, height: '100%', background: 'var(--ink)', transition: 'width 1s linear' }} />
       </div>
       <span className="hint">Le QR change dans {reste} s</span>

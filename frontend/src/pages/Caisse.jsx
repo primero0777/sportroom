@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { api, date, fcfa } from '../api';
-import { useAuth } from '../App';
+import { useAuth, Ico } from '../App';
 import TicketCard from '../components/TicketCard';
 import PaiementMobile from '../components/PaiementMobile';
 
@@ -66,7 +66,7 @@ export default function Caisse() {
   return (
     <div className="grid">
       <div className="card">
-        <h2>Encaisser</h2>
+        <h2><Ico n="cash-register" />Encaisser</h2>
         <label htmlFor="q">Adhérent (nom ou téléphone)</label>
         <input id="q" value={q} onChange={(e) => { setQ(e.target.value); setAdh(null); }} autoComplete="off" placeholder="Rechercher..." />
         {resultats.length > 0 && <div className="chips">{resultats.map((a) => (
@@ -81,7 +81,7 @@ export default function Caisse() {
           <div className="person"><img src={adh.photo_url} alt="" /><div><b>{adh.nom}</b>
             <p className="hint">{actif ? `En cours : ${actif.formule.nom} jusqu'au ${date(actif.fin)}` : 'Aucun abonnement en cours'}
               {soldeDu.length > 0 && <><br /><b style={{ color: 'var(--bad)' }}>Reste dû : {fcfa(soldeDu.reduce((s, p) => s + p.solde, 0))}</b></>}</p>
-            <Link to={`/adherents/${adh.id}`}>Voir la fiche</Link></div></div>
+            <Link to={`/adherents/${adh.id}`}><Ico n="id-card" /> Voir la fiche</Link></div></div>
         ))}
 
         <label htmlFor="f">Formule</label>
@@ -104,7 +104,7 @@ export default function Caisse() {
 
         <div className="total">{fcfa(enDeuxFois ? Number(verse || 0) : total)}{Number(remise) > 0 && <small className="hint"> au lieu de {fcfa(f?.prix)}</small>}</div>
         <button className="main" style={{ width: '100%' }} disabled={!adh || adh.statut !== 'valide' || !f || envoi || !!attente || (enDeuxFois && !Number(verse))} onClick={encaisser}>
-          {moyen === 'especes' ? 'Encaisser et générer le ticket' : 'Envoyer la demande de paiement'}</button>
+          <Ico n={moyen === 'especes' ? 'cash-register' : 'mobile-screen-button'} />{moyen === 'especes' ? 'Encaisser et générer le ticket' : 'Envoyer la demande de paiement'}</button>
         {attente && <PaiementMobile montant={attente.versement.montant} moyen={attente.versement.moyen} telephone={attente.versement.telephone_paiement}
           lire={() => api(`/versements/${attente.versement.id}`)}
           onFini={(s, r) => { setAttente(null); if (s === 'confirme') { setRes(r); chargerJour(); } else setErr('Paiement non abouti. Réessayez ou encaissez en espèces.'); }} />}
@@ -114,7 +114,7 @@ export default function Caisse() {
       <div className="card">{res?.ticket
         ? <><TicketCard ticket={res.ticket} whatsapp={res.whatsapp} salle={salle.nom} />
           {res.solde > 0 && <p className="err" style={{ textAlign: 'center' }}>Reste à payer : {fcfa(res.solde)}</p>}</>
-        : <><h2>Ticket</h2><p className="sub">Le ticket apparaît ici après le paiement.</p></>}</div>
+        : <><h2><Ico n="ticket" />Ticket</h2><p className="sub">Le ticket apparaît ici après le paiement.</p></>}</div>
     </div>
   );
 }

@@ -39,7 +39,7 @@ async function connexion(tel) {
   await page.fill('#tel', tel);
   await page.fill('#mdp', 'demo1234');
   await page.click('button:has-text("Se connecter")');
-  await page.waitForSelector('text=Déconnexion');
+  await page.waitForSelector('.top h1');
 }
 
 async function choisirFormule(debut) {

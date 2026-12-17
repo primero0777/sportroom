@@ -17,11 +17,16 @@ export const useAuth = () => useContext(Auth);
 
 // Écrans visibles selon le rôle (le gérant voit tout dans sa salle)
 const MENUS = {
-  super_admin: [['/admin', 'Salles']],
-  gerant: [['/gerant', 'Gérant'], ['/caisse', 'Caisse'], ['/scan', 'Scan'], ['/inscription', 'Inscription'], ['/adherents', 'Adhérents']],
-  caissier: [['/caisse', 'Caisse'], ['/inscription', 'Inscription'], ['/adherents', 'Adhérents']],
-  controleur: [['/scan', 'Scan']],
+  super_admin: [['/admin', 'Salles', 'building']],
+  gerant: [['/gerant', 'Gérant', 'chart-line'], ['/caisse', 'Caisse', 'cash-register'], ['/scan', 'Scan', 'qrcode'], ['/inscription', 'Inscription', 'user-plus'], ['/adherents', 'Adhérents', 'users']],
+  caissier: [['/caisse', 'Caisse', 'cash-register'], ['/inscription', 'Inscription', 'user-plus'], ['/adherents', 'Adhérents', 'users']],
+  controleur: [['/scan', 'Scan', 'qrcode']],
 };
+
+const TITRES = { '/admin': 'Salles clientes', '/scan': "Scan à l'entrée", '/caisse': 'Caisse', '/inscription': 'Inscription', '/gerant': 'Tableau du gérant', '/adherents': 'Adhérents' };
+
+/** Icône Font Awesome décorative */
+export const Ico = ({ n, b }) => <i className={`fa-${b ? 'brands' : 'solid'} fa-${n}`} aria-hidden="true" />;
 
 export default function App() {
   const [user, setUser] = useState(null);
@@ -42,27 +47,37 @@ export default function App() {
   if (!user) return <Login onLogin={(u) => setUser(u)} />;
 
   const menu = MENUS[user.role] || [];
+  const titre = TITRES['/' + loc.pathname.split('/')[1]] || '';
   return (
     <Auth.Provider value={{ user }}>
-      <header className="top"><div className="wrap">
-        <div><b>{user.salle?.nom || 'NT & Co'}</b><small>{user.name} · {libelleRole[user.role]}</small></div>
-        <button onClick={deconnexion} style={{ background: 'transparent', color: 'inherit', borderColor: '#555' }}>Déconnexion</button>
-      </div></header>
-      {menu.length > 1 && <nav className="tabs"><div className="wrap">{menu.map(([to, l]) => <NavLink key={to} to={to}>{l}</NavLink>)}</div></nav>}
-      <main className="wrap">
-        <Routes>
-          <Route path="/admin" element={<Admin />} />
-          <Route path="/scan" element={<Scan />} />
-          <Route path="/caisse" element={<Caisse />} />
-          <Route path="/inscription" element={<Inscription />} />
-          <Route path="/gerant" element={<Gerant />} />
-          <Route path="/adherents" element={<Adherents />} />
-          <Route path="/adherents/:id" element={<Fiche />} />
-          <Route path="*" element={<Navigate to={menu[0]?.[0] || '/'} replace />} />
-        </Routes>
-      </main>
+      <div className={`shell${menu.length > 1 ? '' : ' seul'}`}>
+        <aside className="side">
+          <div className="logo"><Ico n="dumbbell" />SportRoom</div>
+          <nav aria-label="Écrans">{menu.map(([to, l, i]) => <NavLink key={to} to={to}><Ico n={i} />{l}</NavLink>)}</nav>
+          <button className="sortie" onClick={deconnexion}><Ico n="right-from-bracket" />Déconnexion</button>
+        </aside>
+        <div>
+          <div className="mlogo"><Ico n="dumbbell" />SportRoom<button onClick={deconnexion} aria-label="Déconnexion"><Ico n="right-from-bracket" /></button></div>
+          <header className="top">
+            <div><h1>{titre}</h1><div className="salle">{user.salle?.nom || 'NT & Co'}</div></div>
+            <span className="who"><Ico n="circle-user" />{user.name}, {libelleRole[user.role].toLowerCase()}</span>
+          </header>
+          <main>
+            <Routes>
+              <Route path="/admin" element={<Admin />} />
+              <Route path="/scan" element={<Scan />} />
+              <Route path="/caisse" element={<Caisse />} />
+              <Route path="/inscription" element={<Inscription />} />
+              <Route path="/gerant" element={<Gerant />} />
+              <Route path="/adherents" element={<Adherents />} />
+              <Route path="/adherents/:id" element={<Fiche />} />
+              <Route path="*" element={<Navigate to={menu[0]?.[0] || '/'} replace />} />
+            </Routes>
+          </main>
+        </div>
+      </div>
     </Auth.Provider>
   );
 }
 
-const libelleRole = { super_admin: 'Super admin', gerant: 'Gérant', caissier: 'Caisse', controleur: 'Contrôle' };
+const libelleRole = { super_admin: 'Super admin', gerant: 'Gérant', caissier: 'Caisse', controleur: 'Contrôleur' };

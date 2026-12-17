@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Ico } from '../App';
 
 /**
  * Photo prise EN DIRECT par la caméra (pas d'import depuis la galerie),
@@ -44,7 +45,7 @@ export default function PhotoCapture({ onPhoto, facing = 'user' }) {
         </div>
       )}
       <div className="row" style={{ marginTop: 10 }}>
-        {flux ? <button type="button" className="main" onClick={prendre}>Prendre la photo</button>
+        {flux ? <button type="button" className="main" onClick={prendre}><Ico n="camera" />Prendre la photo</button>
           : <button type="button" onClick={ouvrir}>{apercu ? 'Reprendre la photo' : 'Ouvrir la caméra'}</button>}
       </div>
       {erreur && <p className="err">{erreur}</p>}
