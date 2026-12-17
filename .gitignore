@@ -4,3 +4,4 @@ dist/
 !frontend/.env.example
 *.log
 .DS_Store
+e2e-captures/
