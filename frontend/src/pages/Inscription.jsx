@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { QRCodeSVG } from 'qrcode.react';
 import { api } from '../api';
 import { useAuth } from '../App';
 import PhotoCapture from '../components/PhotoCapture';
@@ -48,7 +49,16 @@ export default function Inscription() {
         <h2>Auto-inscription</h2>
         <p className="sub">Affichez ce lien en QR à l'accueil, ou partagez-le en statut WhatsApp. Le client s'inscrit seul ; il paie ensuite à la caisse, où sa photo est validée d'un clic.</p>
         <p style={{ wordBreak: 'break-all', fontWeight: 600 }}>{lien}</p>
-        <button type="button" onClick={() => navigator.clipboard?.writeText(lien)}>Copier le lien</button>
+        <div className="row">
+          <button type="button" onClick={() => navigator.clipboard?.writeText(lien)}>Copier le lien</button>
+          <button type="button" className="main" onClick={() => window.print()}>Imprimer l'affiche</button>
+        </div>
+        <div className="imprimable affiche">
+          <h1>{user.salle?.nom}</h1>
+          <p>Inscrivez-vous en 1 minute avec votre téléphone</p>
+          <QRCodeSVG value={lien} size={260} level="M" />
+          <p>Scannez, remplissez, prenez votre selfie.<br />Ensuite, payez à la caisse : votre ticket arrive sur WhatsApp.</p>
+        </div>
       </div>
     </div>
   );

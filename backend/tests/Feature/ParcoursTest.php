@@ -446,7 +446,7 @@ class ParcoursTest extends TestCase
         Sanctum::actingAs($this->gerant);
         $t = $this->getJson('/api/gerant/tableau')->assertOk()->json();
         $this->assertSame(9500, $t['caisse'][0]['especes_attendues']);
-        $c = $this->postJson('/api/gerant/cloture', ['employe_id' => $this->caissier->id, 'montant_declare' => 9000])->assertOk()->json();
+        $c = $this->postJson('/api/gerant/cloture', ['employe_id' => $this->caissier->id, 'montant_declare' => 9000])->assertSuccessful()->json();
         $this->assertSame(-500, $c['ecart']);
         $this->assertSame(-500, (int) $this->getJson('/api/gerant/tableau')->json('ecarts'));
     }
@@ -581,5 +581,12 @@ class ParcoursTest extends TestCase
     {
         $this->get('/')->assertOk()->assertJsonStructure(['app', 'api']);
         $this->get('/up')->assertOk();
+    }
+
+    public function test_creation_du_super_admin_en_production(): void
+    {
+        $this->artisan('sportroom:admin', ['telephone' => '90 99 99 99'])
+            ->expectsQuestion('Mot de passe (8 caractères minimum)', 'motdepasse')->assertSuccessful();
+        $this->postJson('/api/login', ['telephone' => '90999999', 'password' => 'motdepasse'])->assertOk()->assertJsonPath('user.role', 'super_admin');
     }
 }

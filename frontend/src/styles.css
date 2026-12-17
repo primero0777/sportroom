@@ -59,3 +59,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;p
 .carte-corps img{width:22mm;height:22mm;object-fit:cover;border-radius:2mm}
 .carte-corps span{display:block;font-size:9pt;color:#555}
 @media print{body *{visibility:hidden}.imprimable,.imprimable *{visibility:visible}.imprimable{position:absolute;left:0;top:0}}
+.affiche{display:grid;justify-items:center;gap:12px;text-align:center;margin-top:18px;padding:20px;border:1px dashed var(--line);border-radius:12px}
+.affiche h1{font-size:34px}
+.affiche svg{background:#fff;padding:10px;border-radius:10px}
+@media print{.affiche{border:0;width:100%;font-size:20pt;color:#000}.affiche h1{font-size:40pt}}

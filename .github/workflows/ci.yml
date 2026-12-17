@@ -48,6 +48,52 @@ jobs:
             tests.log
             backend/composer.lock
 
+  # Même chose sur MySQL, la base utilisée en production
+  backend-mysql:
+    name: Backend sur MySQL
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: secret
+          MYSQL_DATABASE: sportroom
+        ports: ['3306:3306']
+        options: --health-cmd="mysqladmin ping -psecret" --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: sportroom
+      DB_USERNAME: root
+      DB_PASSWORD: secret
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_mysql, gd, fileinfo, bcmath
+          coverage: none
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: cp .env.example .env && php artisan key:generate
+      - name: Migrations MySQL
+        run: php artisan migrate:fresh --seed --force 2>&1 | tee ../migrate-mysql.log; exit ${PIPESTATUS[0]}
+      - name: Annulation des migrations
+        run: php artisan migrate:rollback --force 2>&1 | tee -a ../migrate-mysql.log; exit ${PIPESTATUS[0]}
+      - name: Tests sur MySQL
+        run: php artisan test --compact 2>&1 | tee ../tests-mysql.log; exit ${PIPESTATUS[0]}
+      - name: Rapport
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-mysql
+          path: |
+            migrate-mysql.log
+            tests-mysql.log
+
   frontend:
     name: Frontend React
     runs-on: ubuntu-latest
@@ -74,7 +120,7 @@ jobs:
   # Écrit les résultats dans la branche ci-rapport (lisible sans accès à l'interface GitHub)
   rapport:
     if: always() && github.event_name != 'pull_request'
-    needs: [backend, frontend]
+    needs: [backend, backend-mysql, frontend]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -87,6 +133,7 @@ jobs:
             echo "# Rapport CI"
             echo "Commit : ${GITHUB_SHA}"
             echo "Backend : ${{ needs.backend.result }}"
+            echo "Backend MySQL : ${{ needs.backend-mysql.result }}"
             echo "Frontend : ${{ needs.frontend.result }}"
           } > RESULTAT.md
           git init -q -b ci-rapport
