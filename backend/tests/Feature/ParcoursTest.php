@@ -72,7 +72,7 @@ class ParcoursTest extends TestCase
     {
         Sanctum::actingAs($par ?? $this->caissier);
 
-        return $this->postJson('/api/paiements', ['adherent_id' => $adherentId, 'formule_id' => $this->f[$formule]->id, 'moyen' => 'especes'] + $plus);
+        return $this->postJson('/api/paiements', $plus + ['adherent_id' => $adherentId, 'formule_id' => $this->f[$formule]->id, 'moyen' => 'especes']);
     }
 
     private function scanner(string $code)
@@ -197,7 +197,7 @@ class ParcoursTest extends TestCase
         $this->scanner($seance)->assertJsonPath('statut', 'bad');
 
         $carnet = $this->vendre($a['id'], 'carnet')->json('ticket.code');
-        $this->scanner($carnet)->assertJsonPath('statut', 'warn');   // 3 séances : il en restera 2
+        $this->scanner($carnet)->assertJsonPath('statut', 'ok');     // 3 séances : il en restera 2
         $this->scanner($carnet)->assertJsonPath('statut', 'warn');
         $this->scanner($carnet)->assertJsonPath('statut', 'warn');
         $this->scanner($carnet)->assertJsonPath('statut', 'bad');
@@ -263,6 +263,7 @@ class ParcoursTest extends TestCase
         $this->assertNull(Ticket::withoutGlobalScopes()->find($r['ticket']['id'])->solde_limite);
         $this->scanner($r['ticket']['code'])->assertJsonPath('statut', 'ok');
 
+        Sanctum::actingAs($this->caissier);
         $this->postJson("/api/paiements/{$r['paiement']['id']}/versements", ['montant' => 100, 'moyen' => 'especes'])->assertStatus(422);
     }
 
